@@ -66,11 +66,7 @@ export default function RootLayout({
         <Providers>
           <LayoutShell>{children}</LayoutShell>
         </Providers>
-        <Script
-          src="https://analytics.platformable.com/track.js"
-          data-site-id="fost-media-8ca21c6b"
-          strategy="afterInteractive"
-        />
+
         {/* Matomo */}
         <Script id="matomo">
           {`
