@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from "react"
+import { mtmPush } from "@/lib/tracking"
 
 type Status = "idle" | "loading" | "success" | "error"
 
@@ -21,6 +22,8 @@ export default function NewsletterBanner() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data?.error || "Something went wrong.")
+      // Tag Manager signup goal. Success only, and never any form data.
+      mtmPush({ event: "fb_signup" })
       setStatus("success")
       setMessage(
         data?.alreadySubscribed
