@@ -36,6 +36,36 @@ export const EMPTY_PAGE_DATA: FbPageData = {
 /** id of the JSON element each page renders with its data (see PageData). */
 export const PAGE_DATA_ELEMENT_ID = "fb-page-data"
 
+/** Query parameter the /blog category filter keeps in the URL. */
+export const SECTION_PARAM = "category"
+
+/** Reads the current page's data from the PageData element. If the page
+ * declares a section query parameter (data-section-param) and the URL
+ * carries an allowed value (data-sections), that value is fb_section.
+ * MatomoTagManager inlines the same logic for the first page load. */
+export function readPageData(
+  el: HTMLElement | null,
+  search: string,
+): FbPageData {
+  const data = { ...EMPTY_PAGE_DATA }
+  if (!el) return data
+  try {
+    const parsed = JSON.parse(el.textContent || "{}")
+    for (const key of Object.keys(data) as (keyof FbPageData)[]) {
+      if (typeof parsed?.[key] === "string") data[key] = parsed[key]
+    }
+    const param = el.dataset.sectionParam
+    const allowed: unknown = JSON.parse(el.dataset.sections || "[]")
+    const value = param ? new URLSearchParams(search).get(param) : null
+    if (value && Array.isArray(allowed) && allowed.includes(value)) {
+      data.fb_section = value
+    }
+  } catch {
+    // Malformed data: track the page with what was read so far.
+  }
+  return data
+}
+
 type Piece = {
   documentId?: string
   categories?: { Title?: string }[] | null

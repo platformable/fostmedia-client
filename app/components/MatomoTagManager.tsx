@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { EMPTY_PAGE_DATA, PAGE_DATA_ELEMENT_ID } from "@/lib/tracking"
 import RouteChangeTracker from "./RouteChangeTracker"
 
@@ -18,7 +19,12 @@ var _mtm = window._mtm = window._mtm || [];
 var data = ${JSON.stringify(EMPTY_PAGE_DATA)};
 try {
   var el = document.getElementById(${JSON.stringify(PAGE_DATA_ELEMENT_ID)});
-  if (el) { var p = JSON.parse(el.textContent); for (var k in data) if (typeof p[k] === "string") data[k] = p[k]; }
+  if (el) {
+    var p = JSON.parse(el.textContent); for (var k in data) if (typeof p[k] === "string") data[k] = p[k];
+    var sp = el.getAttribute("data-section-param"), ok = JSON.parse(el.getAttribute("data-sections") || "[]");
+    var v = sp ? new URLSearchParams(location.search).get(sp) : null;
+    if (v && ok.indexOf(v) !== -1) data.fb_section = v;
+  }
 } catch (e) {}
 _mtm.push(data);
 _mtm.push({'mtm.startTime': (new Date().getTime()), 'event': 'mtm.Start'});
@@ -32,7 +38,10 @@ g.async=true; g.src=${JSON.stringify(CONTAINER_URL).replace(/</g, "\\u003c")}; s
         id="matomo-tag-manager"
         dangerouslySetInnerHTML={{ __html: snippet }}
       />
-      <RouteChangeTracker />
+      {/* useSearchParams needs a Suspense boundary; it renders nothing. */}
+      <Suspense fallback={null}>
+        <RouteChangeTracker />
+      </Suspense>
     </>
   )
 }

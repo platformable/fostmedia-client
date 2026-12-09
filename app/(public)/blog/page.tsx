@@ -5,6 +5,9 @@ import LatestArticles from "../../components/LatestArticlesX"
 import createShareMetadata from "@/lib/metadata"
 import getServerQueryClient from "@/lib/getQueryClient"
 import getPosts from "@/utils/getPosts"
+import categories from "@/utils/categories"
+import PageData from "@/app/components/PageData"
+import { SECTION_PARAM } from "@/lib/tracking"
 
 // Re-render every 5 minutes so new articles reach the server HTML (and crawlers).
 export const revalidate = 300
@@ -32,6 +35,10 @@ export default async function page() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
+      <PageData
+        sectionParam={SECTION_PARAM}
+        sections={categories.map((c) => c.title)}
+      />
       <h1 className="sr-only">FOST Media Blog</h1>
       <LatestArticles section="blog" page="blog" limit={LIMIT} />
     </HydrationBoundary>

@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link"
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import Tag from "./Tag"
 
 import { FontSize, fontSizeMap } from "../fontTypes"
@@ -18,6 +18,15 @@ import Loader from "./Loader"
 
 import categories from "@/utils/categories"
 import CategoryDescriptionData from "./CategoryDescription"
+import { SECTION_PARAM } from "@/lib/tracking"
+
+const CATEGORY_TITLES = categories.map((c) => c.title)
+
+// Category in the current URL (?category=), if it is a known one.
+function categoryFromUrl(): string | null {
+  const value = new URLSearchParams(window.location.search).get(SECTION_PARAM)
+  return value && CATEGORY_TITLES.includes(value) ? value : null
+}
 
 type MainPageFeaturedPostProps = {
   title?: string
@@ -72,6 +81,34 @@ export default function LatestArticles({
 }) {
   // Single selection: null means "All"
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+
+  // On /blog the filter is a section page: the category lives in the URL
+  // (?category=), so it can be linked, survives back/forward and counts as
+  // a page view in Tag Manager. pushState keeps the page static (no
+  // server render per category) while Next's router still sees the change.
+  const syncUrl = section === "blog" && page === "blog"
+
+  useEffect(() => {
+    if (!syncUrl) return
+    const sync = () => setSelectedCategory(categoryFromUrl())
+    sync()
+    window.addEventListener("popstate", sync)
+    return () => window.removeEventListener("popstate", sync)
+  }, [syncUrl])
+
+  const selectCategory = (category: string | null) => {
+    setSelectedCategory(category)
+    if (!syncUrl) return
+    const params = new URLSearchParams(window.location.search)
+    if (category) params.set(SECTION_PARAM, category)
+    else params.delete(SECTION_PARAM)
+    const query = params.toString()
+    window.history.pushState(
+      null,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}`,
+    )
+  }
   const selected = useMemo(
     () => (selectedCategory ? [selectedCategory] : []),
     [selectedCategory],
@@ -135,7 +172,7 @@ export default function LatestArticles({
               <CategoryTag
                 category="All"
                 active={selectedCategory === null}
-                onClick={() => setSelectedCategory(null)}
+                onClick={() => selectCategory(null)}
               />
             </div>
             {categories.map((category) => (
@@ -143,7 +180,7 @@ export default function LatestArticles({
                 <CategoryTag
                   category={category.title}
                   active={selectedCategory === category.title}
-                  onClick={() => setSelectedCategory(category.title)}
+                  onClick={() => selectCategory(category.title)}
                 />
               </div>
             ))}
