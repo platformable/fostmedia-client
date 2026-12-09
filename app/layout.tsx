@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import LayoutShell from "./components/LayoutShell"
 import Providers from "./providers"
-import Script from "next/script"
+import MatomoTagManager from "./components/MatomoTagManager"
 import "./globals.css"
 import JsonLd from "./components/JsonLd"
 import {
@@ -10,6 +10,7 @@ import {
   DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
+  IS_STAGING,
 } from "@/lib/site"
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structuredData"
 
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
+  // Staging must never be indexed. Set NEXT_PUBLIC_SITE_ENV=staging there.
+  ...(IS_STAGING && { robots: { index: false, follow: false } }),
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
@@ -67,22 +70,7 @@ export default function RootLayout({
           <LayoutShell>{children}</LayoutShell>
         </Providers>
 
-        {/* Matomo */}
-        <Script id="matomo">
-          {`
-            var _paq = window._paq = window._paq || [];
-            /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
-            _paq.push(['trackPageView']);
-            _paq.push(['enableLinkTracking']);
-            (function() {
-              var u="https://joinfost.matomo.cloud/";
-              _paq.push(['setTrackerUrl', u+'matomo.php']);
-              _paq.push(['setSiteId', '1']);
-              var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
-              g.async=true; g.src='https://cdn.matomo.cloud/joinfost.matomo.cloud/matomo.js'; s.parentNode.insertBefore(g,s);
-            })();
-  `}
-        </Script>
+        <MatomoTagManager />
       </body>
     </html>
   )
