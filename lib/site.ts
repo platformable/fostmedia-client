@@ -2,6 +2,9 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://beat.joinfost.io"
 ).replace(/\/$/, "")
 
+// "staging" turns on noindex (meta tag + robots.txt). Anything else = production.
+export const IS_STAGING = process.env.NEXT_PUBLIC_SITE_ENV === "staging"
+
 export const SITE_NAME = "FOSTBeat"
 export const DEFAULT_TITLE = "FOSTBeat - Tracking the Future of Software"
 export const DEFAULT_DESCRIPTION =

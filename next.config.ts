@@ -1,6 +1,16 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  // Staging (NEXT_PUBLIC_SITE_ENV=staging) must never be indexed.
+  async headers() {
+    if (process.env.NEXT_PUBLIC_SITE_ENV !== "staging") return []
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ]
+  },
   images: {
     remotePatterns: [
       {
