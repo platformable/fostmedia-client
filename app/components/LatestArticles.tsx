@@ -236,15 +236,23 @@ export default function LatestArticles({
 
           {/* Right Column: Promotional Banners */}
           <div className=" flex flex-col gap-5">
-            {ads?.map((ad) => {
+            {ads?.map((ad, i) => {
               const href = (ad.Ad_url as string) || "#"
               const imageUrl = (ad.Image as { url?: string } | null)?.url
               if (!imageUrl) return null
               const external = /^https?:\/\//.test(href)
+              const sponsor = (ad.Sponsor as string | null) || ""
               return (
-                <div key={ad.documentId}>
+                <div
+                  key={ad.documentId}
+                  data-track-content
+                  data-content-name={sponsor || (ad.Title as string) || ""}
+                  data-content-piece={i === 0 ? "home-premium" : `banner-${i}`}
+                  data-content-target={href}
+                >
                   <Link
                     href={href}
+                    {...(sponsor && { "data-sponsor": sponsor })}
                     {...(external
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}

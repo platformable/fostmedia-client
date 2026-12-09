@@ -152,7 +152,7 @@ export default function BlogPosts({ post, html, toc }: Props) {
               <div>
                 <div className=" flex flex-col gap-5">
                   <div className="text-sm font-bold text-white ">
-                    {advertisement.map((ad: any) => (
+                    {advertisement.map((ad: any, i: number) => (
                       <Suspense
                         fallback={
                           <div className="flex justify-center my-5">
@@ -161,15 +161,25 @@ export default function BlogPosts({ post, html, toc }: Props) {
                         }
                         key={ad.id}
                       >
-                        <Link
-                          href={ad.Ad_url || "#"}
-                          key={ad.id}
-                          className="flex justify-center my-5"
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <div
+                          data-track-content
+                          data-content-name={ad.Sponsor || ad.Title || ""}
+                          data-content-piece={`banner-${i + 1}`}
+                          data-content-target={ad.Ad_url || ""}
                         >
-                          <img src={ad.Image?.url || ""} alt={ad.Title || ""} />
-                        </Link>
+                          <Link
+                            href={ad.Ad_url || "#"}
+                            className="flex justify-center my-5"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            {...(ad.Sponsor && { "data-sponsor": ad.Sponsor })}
+                          >
+                            <img
+                              src={ad.Image?.url || ""}
+                              alt={ad.Title || ""}
+                            />
+                          </Link>
+                        </div>
                       </Suspense>
                     ))}
                   </div>

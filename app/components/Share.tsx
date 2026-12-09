@@ -89,6 +89,7 @@ export default function ShareWidget({
           type="button"
           className="share__button"
           onClick={shareToLinkedIn}
+          data-share="linkedin"
           aria-label="Share on LinkedIn"
         >
           <FaLinkedinIn />
@@ -98,6 +99,7 @@ export default function ShareWidget({
           type="button"
           className="share__button"
           onClick={shareToBluesky}
+          data-share="bluesky"
           aria-label="Share on Bluesky"
         >
           <FaBluesky />
@@ -107,6 +109,7 @@ export default function ShareWidget({
           type="button"
           className="share__button"
           onClick={copyLink}
+          data-share="copy-link"
           aria-label={copied ? "Link copied" : "Copy link"}
         >
           {copied ? <FiCheck /> : <FiCopy />}
@@ -116,6 +119,7 @@ export default function ShareWidget({
           type="button"
           className="share__button"
           onClick={shareByEmail}
+          data-share="email"
           aria-label="Share by email"
         >
           <FiMail />

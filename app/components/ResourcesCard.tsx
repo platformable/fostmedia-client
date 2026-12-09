@@ -24,7 +24,12 @@ export default function ResourcesCard({
       key={index}
       className="flex flex-col bg-white dark:bg-(--dark-surface) dark:border dark:border-(--dark-border) dark:hover:border-white/20 overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-shadow duration-300 cursor-pointer"
     >
-      <Link href={post?.url} className="flex h-full flex-col" target="_blank">
+      <Link
+        href={post?.url}
+        className="group flex h-full flex-col"
+        target="_blank"
+        data-report={post?.Slug}
+      >
         {/* Card Image */}
         <div className="h-[220px] w-full overflow-hidden">
           <img
@@ -34,7 +39,7 @@ export default function ResourcesCard({
                 : "/social.png"
             }
             alt={post?.Title}
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
 

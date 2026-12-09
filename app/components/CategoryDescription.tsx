@@ -49,7 +49,13 @@ export default function CategoryDescriptionData({
         )}
 
         {categoryDescription?.Ads?.[1]?.LinkURL && (
-          <div className="bg-white dark:bg-white rounded-lg p-4 shadow-md">
+          <div
+            className="bg-white dark:bg-white rounded-lg p-4 shadow-md"
+            data-track-content
+            data-content-name={categoryDescription?.Ads?.[1]?.Title || ""}
+            data-content-piece="section-sponsor"
+            data-content-target={categoryDescription?.Ads?.[1]?.LinkURL || ""}
+          >
             <div className="flex items-center gap-2 mb-2">
               {/*    <img src="/community.svg" alt="" /> */}
               <p className="main-color">SECTION SPONSORED BY</p>
@@ -66,6 +72,7 @@ export default function CategoryDescriptionData({
               <Link
                 href={categoryDescription?.Ads?.[1]?.LinkURL || "#"}
                 target="_blank"
+                data-sponsor={categoryDescription?.Ads?.[1]?.Title || ""}
                 className="text-white bg-[#FC6200] px-4 py-2 rounded-full text-[10px]"
               >
                 Visit {categoryDescription?.Ads?.[1]?.Title || "EXPLORE"} →

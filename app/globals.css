@@ -1021,3 +1021,13 @@ html.theme-transition * {
     color 0.25s ease,
     border-color 0.25s ease !important;
 }
+
+/* Matomo Tag Manager click goals read data-share / data-report / data-cta /
+   data-sponsor from the clicked element only. Let clicks on icons, images
+   and text inside pass through to the <a>/<button> that carries them. */
+[data-share] *,
+[data-report] *,
+[data-cta] *,
+[data-sponsor] * {
+  pointer-events: none;
+}

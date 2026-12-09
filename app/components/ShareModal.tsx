@@ -285,6 +285,7 @@ export default function ShareModal({
                 <button
                   key={platform.id}
                   onClick={() => handleShare(platform)}
+                  data-share={platform.id === "twitter" ? "x" : platform.id}
                   title={platform.label}
                   className={`flex flex-col items-center gap-1.5 rounded-xl p-4 text-white transition-all duration-150 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${platform.color} ${platform.hoverColor} `}
                 >
@@ -316,6 +317,7 @@ export default function ShareModal({
                 </span>
                 <button
                   onClick={handleCopy}
+                  data-share="copy-link"
                   className={`flex-shrink-0 cursor-pointer flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${
                     copied
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400"
