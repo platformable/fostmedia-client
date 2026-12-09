@@ -6,6 +6,8 @@ import createShareMetadata from "@/lib/metadata"
 import { addHeadingIds } from "@/lib/toc"
 import { articleJsonLd, authorName } from "@/lib/structuredData"
 import JsonLd from "@/app/components/JsonLd"
+import PageData from "@/app/components/PageData"
+import { pieceData } from "@/lib/tracking"
 import BlogPosts from "./BlogPosts"
 
 interface PageProps {
@@ -69,6 +71,7 @@ export default async function Page({ params }: PageProps) {
           breadcrumb: { name: "Blog", path: "/blog" },
         })}
       />
+      <PageData data={pieceData(post)} />
       <BlogPosts post={post} html={html} toc={toc} />
     </>
   )
