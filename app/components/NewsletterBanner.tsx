@@ -67,7 +67,7 @@ export default function NewsletterBanner() {
             onChange={(e) => setEmail(e.target.value)}
             disabled={status === "loading"}
             aria-label="Email address"
-            className="flex-1 bg-white rounded-xl px-6 py-4 text-[13px] font-semibold text-gray-800 placeholder:text-gray-700 tracking-wide focus:outline-none focus:ring-2 focus:ring-white/50 shadow-inner"
+            className="flex-1 bg-white rounded-xl px-6 py-4 text-[13px] font-semibold text-gray-800 placeholder:text-gray-700 tracking-wide focus:outline-none focus:ring-2 focus:ring-white/50 shadow-inner dark:bg-(--dark-surface) dark:text-(--dark-text) dark:placeholder:text-(--dark-text-muted)"
           />
 
           {/* Subscribe Button */}
