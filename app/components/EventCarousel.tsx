@@ -8,7 +8,7 @@ import sectionBadge, { SectionBadgeProps as type } from "./SectionBadge"
 type EventData = {
   id: number
   Date: string
-  dateMonths: string
+  EndDate?: string | null
   Title: string
   eventLocation: string
   Background_image: { formats: { medium: { url: string } } }
@@ -92,8 +92,36 @@ const apiData = [
   },
 ]
 
+const MONTHS = [
+  "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+  "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+]
+
+// Parses "YYYY-MM-DD" without timezone shifts
+const parseDate = (value?: string | null) => {
+  const match = value?.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!match) return null
+  return { year: match[1], month: MONTHS[Number(match[2]) - 1], day: Number(match[3]) }
+}
+
+// With EndDate: "13-14" / "APR" (or "30-1" / "SEP/OCT"). Without: "2027" / "JUN"
+const formatEventDate = (start?: string | null, end?: string | null) => {
+  const s = parseDate(start)
+  if (!s) return { top: "", bottom: "" }
+  const e = parseDate(end)
+  if (!e) return { top: s.year, bottom: s.month }
+  if (s.month === e.month && s.day === e.day) {
+    return { top: String(s.day), bottom: s.month }
+  }
+  return {
+    top: `${s.day}-${e.day}`,
+    bottom: s.month === e.month ? s.month : `${s.month}/${e.month}`,
+  }
+}
+
 // --- EVENT CARD COMPONENT ---
 const EventCard = ({ event }: { event: EventData }) => {
+  const { top, bottom } = formatEventDate(event.Date, event.EndDate)
   return (
     <div className="relative flex flex-col shrink-0 w-full md:w-[calc(50%-8px)] lg:w-[calc(25%-12px)] h-[320px]   bg-[#102942] overflow-hidden snap-start transition-transform  rounded-xl border border-[#FF5900]">
       {/* Background Image */}
@@ -108,10 +136,8 @@ const EventCard = ({ event }: { event: EventData }) => {
         {/* Top Section: Date & Title */}
         <div className="relative z-10 flex items-start gap-4 p-6 pointer-events-none">
           <div className="flex flex-col text-[#F4F4F5] font-light tracking-wide">
-            <span className="text-xl leading-tight">{event.Date}</span>
-            <span className="text-sm leading-tight mt-1">
-              {event.dateMonths}
-            </span>
+            <span className="text-xl leading-tight">{top}</span>
+            <span className="text-sm leading-tight mt-1">{bottom}</span>
           </div>
 
           <div className="w-[1px] h-10 bg-white/20 mt-1"></div>
@@ -151,7 +177,7 @@ const EventCard = ({ event }: { event: EventData }) => {
 
 // --- MAIN CAROUSEL COMPONENT ---
 export default function EventCarousel() {
-  const [events, setEvents] = useState<any[]>([])
+  const [events, setEvents] = useState<EventData[]>([])
 
   React.useEffect(() => {
     const fetchEvents = async () => {
