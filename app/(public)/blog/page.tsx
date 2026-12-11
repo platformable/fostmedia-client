@@ -29,7 +29,7 @@ export default async function page() {
   await queryClient.prefetchInfiniteQuery({
     queryKey: ["posts", "blog", LIMIT, []],
     queryFn: ({ pageParam }) =>
-      getPosts("blog", LIMIT, pageParam as number, [], false),
+      getPosts("blog", LIMIT, pageParam as number),
     initialPageParam: 1,
   })
 

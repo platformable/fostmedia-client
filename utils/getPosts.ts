@@ -31,13 +31,35 @@ const getHomepageAds = async (): Promise<Ad[]> => {
     .sort((a, b) => (b.Priority ?? 0) - (a.Priority ?? 0))
 }
 
+// The Big Stories shows the newest BIG_STORIES_COUNT featured posts.
+const BIG_STORIES_COUNT = 3
+
 const getFeaturedPosts = async () => {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/posts?filters[Is_Featured]=true&sort=publishedAt:desc&pagination[pageSize]=3&pagination[page]=1&populate=*`,
+    `${process.env.NEXT_PUBLIC_API_URL}/posts?filters[Is_Featured]=true&sort=publishedAt:desc&pagination[pageSize]=${BIG_STORIES_COUNT}&pagination[page]=1&populate=*`,
   )
   const posts = await response.json()
 
   return { posts: posts?.data, meta: posts?.meta }
+}
+
+// documentIds of the posts currently shown in The Big Stories.
+const getBigStoriesIds = async (): Promise<string[]> => {
+  const params = new URLSearchParams({
+    "filters[Is_Featured][$eq]": "true",
+    sort: "publishedAt:desc",
+    "pagination[pageSize]": String(BIG_STORIES_COUNT),
+    "pagination[page]": "1",
+    "fields[0]": "documentId",
+  })
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/posts?${params.toString()}`,
+  )
+  if (!response.ok) return []
+  const json = await response.json().catch(() => null)
+  return ((json?.data ?? []) as { documentId?: string }[])
+    .map((p) => p.documentId)
+    .filter((id): id is string => Boolean(id))
 }
 
 const getPosts = async (
@@ -45,14 +67,20 @@ const getPosts = async (
   limit?: number,
   pageNumber = 1,
   categories: string[] = [],
-  excludeFeatured = false,
+  excludeBigStories = false,
 ) => {
   const isPaginated = page === "home" || page === "blog"
 
   const params = new URLSearchParams()
   params.append("sort", "publishedAt:desc")
-  if (excludeFeatured) {
-    params.append("filters[Is_Featured][$ne]", "true")
+
+  // Skip only the posts already on screen in The Big Stories; other featured
+  // posts still belong in the chronological list.
+  if (excludeBigStories) {
+    const ids = await getBigStoriesIds()
+    ids.forEach((id, i) => {
+      params.append(`filters[documentId][$notIn][${i}]`, id)
+    })
   }
 
   if (isPaginated) {
