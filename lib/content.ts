@@ -98,18 +98,22 @@ export function toEvent(raw: any, today = new Date().toISOString().slice(0, 10))
   const title = str(raw?.Title)
   const date = /^\d{4}-\d{2}-\d{2}/.test(str(raw?.Date)) ? str(raw?.Date).slice(0, 10) : undefined
   const d = date ? new Date(`${date}T12:00:00Z`) : undefined
-  // Optional EndDate for multi-day events: "13–14 Apr" or "30 Sep – 1 Oct".
+  // With EndDate the days are confirmed: "13 Apr", "13–14 Apr" or
+  // "30 Sep – 1 Oct". Without it only the month is known: "Jun 2027".
   const end = /^\d{4}-\d{2}-\d{2}/.test(str(raw?.EndDate)) ? str(raw?.EndDate).slice(0, 10) : undefined
-  const e = end && end !== date ? new Date(`${end}T12:00:00Z`) : undefined
-  const fmt = (x: Date, opts: Intl.DateTimeFormatOptions) =>
-    x.toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" })
+  const e = end ? new Date(`${end}T12:00:00Z`) : undefined
+  // Fixed abbreviations: ICU's en-GB "short" month is "Sept" in some runtimes.
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  const dm = (x: Date) => `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}`
   const dayMonth = !d
     ? [str(raw?.Date), str(raw?.dateMonths)].filter(Boolean).join(" ")
     : !e
-      ? fmt(d, { day: "numeric", month: "short" })
-      : d.getUTCMonth() === e.getUTCMonth()
-        ? `${d.getUTCDate()}–${fmt(e, { day: "numeric", month: "short" })}`
-        : `${fmt(d, { day: "numeric", month: "short" })} – ${fmt(e, { day: "numeric", month: "short" })}`
+      ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+      : end === date
+        ? dm(d)
+        : d.getUTCMonth() === e.getUTCMonth()
+          ? `${d.getUTCDate()}–${dm(e)}`
+          : `${dm(d)} – ${dm(e)}`
   return {
     id: String(raw?.documentId ?? raw?.id),
     title,

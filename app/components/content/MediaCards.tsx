@@ -56,7 +56,7 @@ export function EventCard({ event }: { event: EventItem }) {
       )}
       {/* Date | city on one row, as on the live site. Long city names wrap. */}
       <span className="relative flex items-start gap-stack p-card pb-0">
-        <span className="shrink-0 text-body">{event.date ?? event.dayMonth}</span>
+        <span className="shrink-0 text-body">{event.dayMonth}</span>
         <span aria-hidden="true" className="w-px self-stretch bg-on-ink-muted/40" />
         <span className="line-clamp-2 min-w-0 break-words text-body font-semibold text-brand">{event.title}</span>
       </span>
