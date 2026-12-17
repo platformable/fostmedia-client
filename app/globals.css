@@ -639,9 +639,9 @@ input::-ms-input-placeholder {
 }
 
 .article iframe {
-  max-width: 100%;
-  height: auto;
+  width: 100%;
 }
+
 /* Quote component */
 .article .component-quote {
   display: grid;
