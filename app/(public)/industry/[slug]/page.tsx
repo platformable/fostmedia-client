@@ -7,7 +7,9 @@ import { articleJsonLd, authorName } from "@/lib/structuredData"
 import JsonLd from "@/app/components/JsonLd"
 import PageData from "@/app/components/PageData"
 import { pieceData } from "@/lib/tracking"
-import IndustryPost from "./IndustryPosts"
+import { ArticleLayout } from "@/app/components/sections/ArticleLayout"
+import { toAd, toAuthor, type Ad } from "@/lib/content"
+import calculateReadTime from "@/utils/calculateReadTime"
 
 interface PageProps {
   params: Promise<{
@@ -67,7 +69,22 @@ export default async function Page({ params }: PageProps) {
         })}
       />
       <PageData data={pieceData(post)} />
-      <IndustryPost post={post} html={html} toc={toc} />
+      <ArticleLayout
+        article={{
+          section: "industry",
+          slug,
+          title: post.Title || post.title || "FOST",
+          html,
+          toc,
+          categories: (post.categories ?? []).map((c: { Title: string }) => c.Title),
+          author: toAuthor(post.authors),
+          readTime: calculateReadTime(post.Content),
+          publishedAt: post.publishedAt,
+          imageUrl: post.Featured_Image?.url,
+          imageAlt: post.Featured_Image?.alternativeText,
+          ads: (post.Ads ?? []).map(toAd).filter((a: Ad | null): a is Ad => !!a),
+        }}
+      />
     </>
   )
 }

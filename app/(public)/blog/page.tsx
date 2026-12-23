@@ -1,10 +1,9 @@
-import React from "react"
 import type { Metadata } from "next"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
-import LatestArticles from "../../components/LatestArticlesX"
 import createShareMetadata from "@/lib/metadata"
 import getServerQueryClient from "@/lib/getQueryClient"
-import getPosts from "@/utils/getPosts"
+import { feedQuery } from "@/lib/queries"
+import { ArticleFeed } from "../../components/sections/ArticleFeed"
 import categories from "@/utils/categories"
 import PageData from "@/app/components/PageData"
 import { SECTION_PARAM } from "@/lib/tracking"
@@ -21,26 +20,18 @@ export const metadata: Metadata = createShareMetadata({
 
 const LIMIT = 9
 
-export default async function page() {
+export default async function BlogPage() {
   const queryClient = getServerQueryClient()
-
-  // Same key and fetcher as LatestArticlesX (section="blog", page="blog") so
-  // the first page of articles is in the server HTML.
-  await queryClient.prefetchInfiniteQuery({
-    queryKey: ["posts", "blog", LIMIT, []],
-    queryFn: ({ pageParam }) =>
-      getPosts("blog", LIMIT, pageParam as number),
-    initialPageParam: 1,
-  })
+  await queryClient.prefetchInfiniteQuery(feedQuery("blog", LIMIT, null))
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageData
         sectionParam={SECTION_PARAM}
-        sections={categories.map((c) => c.title)}
+        sections={[...categories]}
       />
-      <h1 className="sr-only">FOST Media Blog</h1>
-      <LatestArticles section="blog" page="blog" limit={LIMIT} />
+      <h1 className="sr-only">FOSTBeat Blog</h1>
+      <ArticleFeed section="blog" limit={LIMIT} />
     </HydrationBoundary>
   )
 }
