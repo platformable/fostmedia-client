@@ -173,7 +173,7 @@
     max-width: 100%;
   }
   .article iframe {
-    max-width: 100%;
+    width: 100%;
   }
   .article .component-quote {
     display: grid;
