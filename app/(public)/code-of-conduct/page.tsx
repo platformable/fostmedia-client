@@ -3,6 +3,9 @@ import type { Metadata } from "next"
 import { getPages } from "@/utils/getPages"
 import createShareMetadata from "@/lib/metadata"
 
+// Re-fetch from the CMS at most every 5 minutes, so edits appear without a deploy.
+export const revalidate = 300
+
 export const metadata: Metadata = createShareMetadata({
   title: "Code of Conduct",
   description: "The standards of behaviour expected across FOST Media events, content and community spaces.",
